@@ -1,44 +1,79 @@
-# BaseModel Pydantic
-from pydantic import BaseModel, Field
+# =========================================================
+# Pydantic
+# =========================================================
+from pydantic import (
+    BaseModel,
+    Field
+)
 
 
-# Création patient
+# =========================================================
+# Patient creation schema
+# =========================================================
 class PatientCreate(BaseModel):
 
-    # Identifiant anonymisé
+    # Anonymous identifier
     anonymous_id: str
 
-    # Statut médical
-    status: str
+    # Infection status
+    infected_status: str
 
-    # Niveau sécurité :
-    # 1 = surveillance
-    # 2 = modéré
-    # 3 = critique
+    # Security level
     security_level: int = Field(
         ge=1,
         le=3
     )
 
+    # =====================================================
+    # Sensitive data
+    # =====================================================
 
-# Mise à jour patient
+    real_name: str
+
+    phone_number: str
+
+    medical_notes: str
+
+
+# =========================================================
+# Patient update schema
+# =========================================================
 class PatientUpdate(BaseModel):
 
-    status: str
+    infected_status: str
 
     security_level: int = Field(
         ge=1,
         le=3
     )
 
+    real_name: str
 
-# Réponse API
+    phone_number: str
+
+    medical_notes: str
+
+
+# =========================================================
+# Patient response schema
+# =========================================================
 class PatientResponse(BaseModel):
 
     id: int
+
     anonymous_id: str
-    status: str
+
+    infected_status: str
+
     security_level: int
 
+    # Sensitive data
+    real_name: str
+
+    phone_number: str
+
+    medical_notes: str
+
     class Config:
+
         from_attributes = True

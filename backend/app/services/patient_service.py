@@ -1,26 +1,60 @@
-# Session SQLAlchemy
+# =========================================================
+# SQLAlchemy session
+# =========================================================
 from sqlalchemy.orm import Session
 
-# Modèle Patient
+# =========================================================
+# Models
+# =========================================================
 from app.models.patient import Patient
 
-# Schémas Pydantic
+# =========================================================
+# Schemas
+# =========================================================
 from app.schemas.patient import (
     PatientCreate,
     PatientUpdate
 )
 
+# =========================================================
+# Encryption service
+# =========================================================
+from app.security.encryption import (
+    encrypt_data,
+    decrypt_data
+)
 
-# Création patient
+
+# =========================================================
+# Create patient
+# =========================================================
 def create_patient(
     db: Session,
     patient: PatientCreate
 ):
 
     db_patient = Patient(
+
         anonymous_id=patient.anonymous_id,
-        status=patient.status,
-        security_level=patient.security_level
+
+        infected_status=patient.infected_status,
+
+        security_level=patient.security_level,
+
+        # ================================================
+        # Encrypted medical data
+        # ================================================
+        real_name=encrypt_data(
+            patient.real_name
+        ),
+
+        phone_number=encrypt_data(
+            patient.phone_number
+        ),
+
+        medical_notes=encrypt_data(
+            patient.medical_notes
+        )
     )
 
     db.add(db_patient)
@@ -29,33 +63,87 @@ def create_patient(
 
     db.refresh(db_patient)
 
+    # Decrypt before API response
+    db_patient.real_name = decrypt_data(
+        db_patient.real_name
+    )
+
+    db_patient.phone_number = decrypt_data(
+        db_patient.phone_number
+    )
+
+    db_patient.medical_notes = decrypt_data(
+        db_patient.medical_notes
+    )
+
     return db_patient
 
 
-# Récupérer tous les patients
-def get_patients(db: Session):
+# =========================================================
+# Get all patients
+# =========================================================
+def get_patients(
+    db: Session
+):
 
-    return db.query(Patient).all()
+    patients = db.query(Patient).all()
+
+    # Decrypt sensitive data
+    for patient in patients:
+
+        patient.real_name = decrypt_data(
+            patient.real_name
+        )
+
+        patient.phone_number = decrypt_data(
+            patient.phone_number
+        )
+
+        patient.medical_notes = decrypt_data(
+            patient.medical_notes
+        )
+
+    return patients
 
 
-# Récupérer patient par ID
+# =========================================================
+# Get patient by ID
+# =========================================================
 def get_patient_by_id(
     db: Session,
     patient_id: int
 ):
 
-    return (
+    patient = (
         db.query(Patient)
         .filter(Patient.id == patient_id)
         .first()
     )
 
+    if patient:
 
-# Mise à jour patient
+        patient.real_name = decrypt_data(
+            patient.real_name
+        )
+
+        patient.phone_number = decrypt_data(
+            patient.phone_number
+        )
+
+        patient.medical_notes = decrypt_data(
+            patient.medical_notes
+        )
+
+    return patient
+
+
+# =========================================================
+# Update patient
+# =========================================================
 def update_patient(
     db: Session,
     patient_id: int,
-    patient_data: PatientUpdate
+    updated_data: PatientUpdate
 ):
 
     patient = (
@@ -67,17 +155,50 @@ def update_patient(
     if not patient:
         return None
 
-    patient.status = patient_data.status
-    patient.security_level = patient_data.security_level
+    patient.infected_status = (
+        updated_data.infected_status
+    )
+
+    patient.security_level = (
+        updated_data.security_level
+    )
+
+    # Encrypt sensitive data
+    patient.real_name = encrypt_data(
+        updated_data.real_name
+    )
+
+    patient.phone_number = encrypt_data(
+        updated_data.phone_number
+    )
+
+    patient.medical_notes = encrypt_data(
+        updated_data.medical_notes
+    )
 
     db.commit()
 
     db.refresh(patient)
 
+    # Decrypt before response
+    patient.real_name = decrypt_data(
+        patient.real_name
+    )
+
+    patient.phone_number = decrypt_data(
+        patient.phone_number
+    )
+
+    patient.medical_notes = decrypt_data(
+        patient.medical_notes
+    )
+
     return patient
 
 
-# Suppression patient
+# =========================================================
+# Delete patient
+# =========================================================
 def delete_patient(
     db: Session,
     patient_id: int
@@ -90,10 +211,10 @@ def delete_patient(
     )
 
     if not patient:
-        return False
+        return None
 
     db.delete(patient)
 
     db.commit()
 
-    return True
+    return patient
