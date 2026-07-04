@@ -11,6 +11,10 @@ from app.auth.dependencies import get_current_user
 # SQLAlchemy session
 from sqlalchemy.orm import Session
 
+# Protect, DELETE patient
+from app.auth.permissions import (
+    require_admin
+)
 # DB dependency
 from app.db.database import get_db
 
@@ -122,6 +126,10 @@ def update_existing_patient(
 @router.delete("/{patient_id}")
 def delete_existing_patient(
     patient_id: int,
+
+    current_user = Depends(require_admin),
+
+
     db: Session = Depends(get_db)
 ):
 

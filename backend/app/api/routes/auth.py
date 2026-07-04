@@ -33,6 +33,10 @@ from app.schemas.user import (
     UserResponse
 )
 
+# Current user
+from app.auth.dependencies import (
+    get_current_user
+)
 
 # Router auth
 router = APIRouter(
@@ -88,4 +92,19 @@ def login(
 
         "access_token": access_token,
         "token_type": "bearer"
+    }
+
+# Profil utilisateur connecté
+@router.get("/me")
+def get_me(
+
+    current_user = Depends(get_current_user)
+):
+
+    return {
+
+        "id": current_user.id,
+        "username": current_user.username,
+        "email": current_user.email,
+        "role": current_user.role
     }
