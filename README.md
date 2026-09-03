@@ -400,7 +400,7 @@ The backend security architecture is operational and includes:
 
 # Author
 
-Project developed by Styve as part of an advanced backend engineering and DevOps learning initiative.
+Project developed by Aivanhov NGUETSE as part of an advanced backend engineering and DevOps learning initiative.
 
 ---
 

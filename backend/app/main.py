@@ -19,6 +19,10 @@ from app.models.user import User
 # Add route auth to main.py
 from app.api.routes import auth
 
+from app.api.routes import (
+    statistics
+)
+
 # Création automatique des tables SQL
 Base.metadata.create_all(bind=engine)
 
@@ -36,6 +40,9 @@ app.include_router(patients_router)
 # Inclureles route auth
 app.include_router(auth.router)
 
+app.include_router(
+    statistics.router
+)
 
 # Route principale API
 @app.get("/")
